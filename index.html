@@ -81,6 +81,8 @@ button:disabled{opacity:.3;cursor:default}
 .g3 .mt.sel{background:var(--ac)}
 .mt.sel i{color:var(--fg)}
 .mt:disabled{opacity:.4}
+.ov.u{z-index:8}
+.up{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:536px;margin:0 auto;background:var(--cd);border-radius:20px;padding:18px;z-index:9;box-shadow:0 0 0 1px var(--ln)}
 .btn{display:inline-block;background:var(--ac);color:var(--fg);border-radius:12px;padding:10px 14px;text-decoration:none}
 .sq{font:inherit;width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--ln);border-radius:12px;background:var(--cd);color:var(--fg);margin:0 0 10px}
 .late-b{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--bg);font-weight:700;box-shadow:inset 0 0 0 1px var(--hi)}
@@ -88,9 +90,11 @@ button:disabled{opacity:.3;cursor:default}
 </head>
 <body>
 <div class="w" id="app"></div>
-<script src="firebase-config.js"></script>
-<script src="sync.js"></script>
+<script src="firebase-config.js?v=1.2"></script>
+<script src="sync.js?v=1.2"></script>
 <script>
+const APP_VERSION='1.2';
+let upd=null;
 const MN=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const DEF={theme:'preto',juros:true,lucro:true,grafico:false,hide:false,nome:''};
 let S={loans:[],notes:[],cfg:{...DEF}},cur=new Date(),view='home',menu=false,en=null,nd=null,pk=false,py=0,el=null,q='',open=null,del=null,form=false,pf=null,rf=false,rsel=null,rerr='',rvv='',rdd='',flt='all',bk='',bke='',wipe=false;
@@ -230,7 +234,7 @@ function perfil(){
   return `<h2>Perfil</h2><div class="f" style="margin-top:0"><div style="display:flex;align-items:center;gap:12px"><div class="av">${E((S.cfg.nome||'').trim().charAt(0).toUpperCase())||ICON}</div><div style="flex:1"><label style="margin:0 0 4px">Seu nome</label><input id="nm" value="${E(S.cfg.nome)}" placeholder="Como quer ser chamado"></div></div></div><h2>Aparência</h2><div class="seg">${[['preto','Preto'],['cinza','Cinza']].map(x=>`<button class="${S.cfg.theme==x[0]?'on':''}" data-a="th" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
   <h2>Preferências</h2>${sw('grafico','Gráfico de projeção','Mostra quanto você deve receber nos próximos 6 meses')}${sw('juros','Juros do empréstimo','Total de juros que rendeu (previsto até chegar a 100%)')}${sw('lucro','Lucro por mês','Lucro mensal de cada empréstimo e lucro do mês')}
   ${window.RealSync?RealSync.ui():''}<h2>Dados</h2><div class="mu" style="margin-bottom:10px">${window.RealSync&&RealSync.user?'Os dados ficam salvos neste aparelho e na nuvem.':'Os dados ficam salvos neste aparelho. Faça backup de vez em quando.'}</div><div class="g"><button data-a="bk">Gerar backup</button><button data-a="wipe">${wipe?'Apagar mesmo?':'Apagar tudo'}</button></div>${bk?`<div class="f"><label>Backup (copie o texto, ou cole um backup aqui)</label><textarea id="bkt" rows="5">${E(bk)}</textarea>${bke?`<div class="late" style="margin-top:8px">${bke}</div>`:''}<div class="row"><button class="pri" data-a="rst">Restaurar deste texto</button></div></div>`:''}
-  <h2>Sobre</h2><div class="mu">Real v1.1</div>`;
+  <h2>Sobre</h2><div class="r"><div><b>Real v${APP_VERSION}</b><div class="mu">${umsg||'Toque em Verificar para procurar uma versão nova.'}</div></div><button data-a="uc">Verificar</button></div>`;
 }
 const ICON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>';
 const GEAR='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
@@ -240,7 +244,7 @@ const NOTE='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="
 function render(){
   const nw=new Date();nw.setDate(1);nw.setHours(0,0,0,0);if(cur>nw)cur=nw;
   const p=view!='home';
-  document.getElementById('app').innerHTML=`<header>${p?'<button class="ib" data-a="back" aria-label="Voltar">‹</button>':`<button class="ib" data-a="perfil" aria-label="Menu e perfil">${MENU}</button>`}<h1 data-a="home" role="button" tabindex="0" aria-label="Início" style="cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px">${LOGO}</h1>${p?'<span></span>':`<button class="ib" data-a="notas" aria-label="Anotações">${NOTE}</button>`}</header>`+(view=='perfil'?perfil():view=='notas'?notasHtml():home());sync();
+  document.getElementById('app').innerHTML=`<header>${p?'<button class="ib" data-a="back" aria-label="Voltar">‹</button>':`<button class="ib" data-a="perfil" aria-label="Menu e perfil">${MENU}</button>`}<h1 data-a="home" role="button" tabindex="0" aria-label="Início" style="cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px">${LOGO}</h1>${p?'<span></span>':`<button class="ib" data-a="notas" aria-label="Anotações">${NOTE}</button>`}</header>`+(view=='perfil'?perfil():view=='notas'?notasHtml():home())+updHtml();sync();
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
@@ -269,6 +273,9 @@ document.addEventListener('click',e=>{
   else if(a=='es'){const l=S.loans.find(x=>x.id==id);l.name=g('en')||l.name;l.tel=g('et');l.obs=g('eo');el=null;save()}
   else if(a=='gin'){if(window.RealSync)RealSync.login()}
   else if(a=='gout'){if(window.RealSync)RealSync.out()}
+  else if(a=='ua'){doUpdate();return}
+  else if(a=='ul'){skipV=upd;upd=null}
+  else if(a=='uc'){umsg='Verificando...';render();chkUpd(true).then(()=>{if(!upd){umsg=umsg=='Verificando...'?'Você já está na versão mais recente.':umsg;render()}});return}
   else if(a=='pc'){pk=false}
   else if(a=='ph'){cur=new Date();cur.setDate(1);pk=false}
   else if(a=='eye'){S.cfg.hide=!S.cfg.hide;save()}
@@ -309,6 +316,21 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{if(e.target.id=='nm'){S.cfg.nome=e.target.value;save()}else if(e.target.id=='q'){q=e.target.value;const p=e.target.selectionStart;render();const i=document.getElementById('q');if(i){i.focus();i.setSelectionRange(p,p)}}});
 function applyRemote(x,u){S={loans:x.loans||[],notes:x.notes||[],cfg:{...DEF,...(x.cfg||{})},updated:u};saveLocal();ap();render()}
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+let skipV=null,umsg='';
+function updHtml(){return upd?`<div class="ov u"></div><div class="up" role="dialog" aria-label="Atualização"><b style="font-size:18px">Nova versão disponível</b><div class="mu" style="margin:6px 0 14px">A versão ${E(upd)} do Real está pronta. Atualize para ter as novidades; seus dados continuam salvos.</div><div style="display:flex;gap:8px"><button data-a="ul" style="flex:1">Depois</button><button class="pri" data-a="ua" style="flex:1">Atualizar agora</button></div></div>`:''}
+async function doUpdate(){
+  try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
+  location.replace(location.pathname+'?v='+encodeURIComponent(upd||Date.now()));
+}
+async function chkUpd(manual){
+  if(!navigator.onLine||!/^https?:/.test(location.protocol)){if(manual)umsg='Sem conexão com a internet.';return}
+  try{
+    const r=await fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'});
+    if(!r.ok){if(manual)umsg='Não foi possível verificar agora.';return}
+    const m=(await r.text()).match(/APP_VERSION='([0-9.]+)'/);
+    if(m&&m[1]!==APP_VERSION&&(manual||m[1]!==skipV)&&upd!==m[1]){upd=m[1];umsg='';render()}
+  }catch(e){if(manual)umsg='Não foi possível verificar agora.'}
+}
 let ds=0,skip=0;
 function layers(){return [menu,pk,form,rf,en!==null,view!='home'].filter(Boolean).length}
 function closeTop(){if(menu)menu=false;else if(pk)pk=false;else if(rf){rf=false;rsel=null;rerr=''}else if(form)form=false;else if(en!==null)en=null;else if(view!='home'){view='home';wipe=false;nd=null}}
@@ -328,6 +350,8 @@ addEventListener('keydown',e=>{
   else if((e.key=='Enter'||e.key==' ')&&e.target.matches&&e.target.matches('[role=button]')){e.preventDefault();e.target.click()}
 });
 ap();render();
+setTimeout(chkUpd,3000);setInterval(chkUpd,300000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkUpd()});
 </script>
 </body>
 </html>
