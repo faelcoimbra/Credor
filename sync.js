@@ -1,0 +1,25 @@
+(function(){
+  var c=window.FIREBASE_CONFIG;
+  if(!c||!c.apiKey)return;
+  var R=window.RealSync={user:null,msg:''},db,auth,timer,B='https://www.gstatic.com/firebasejs/10.12.2/';
+  function load(u){return new Promise(function(ok,er){var s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=er;document.head.appendChild(s)})}
+  function say(m){R.msg=m;if(typeof render=='function')render()}
+  load(B+'firebase-app-compat.js').then(function(){return Promise.all([load(B+'firebase-auth-compat.js'),load(B+'firebase-firestore-compat.js')])}).then(function(){
+    firebase.initializeApp(c);auth=firebase.auth();db=firebase.firestore();
+    auth.getRedirectResult().catch(function(){say('Não foi possível entrar.')});
+    auth.onAuthStateChanged(function(u){R.user=u;if(u)pull();else say('')});
+  }).catch(function(){say('Sem conexão com o login.')});
+  function ref(){return db.collection('users').doc(R.user.uid)}
+  function pull(){
+    ref().get().then(function(d){
+      var loc=S.updated||0,rem=d.exists?(d.data().updated||0):0;
+      if(rem>loc){applyRemote(JSON.parse(d.data().data),rem);say('Dados sincronizados.')}
+      else{doPush();say('Dados salvos na nuvem.')}
+    }).catch(function(){say('Falha ao sincronizar.')});
+  }
+  function doPush(){ref().set({data:JSON.stringify(S),updated:S.updated||Date.now()}).catch(function(){say('Falha ao salvar na nuvem.')})}
+  R.push=function(){if(!R.user||!db)return;clearTimeout(timer);timer=setTimeout(doPush,1500)};
+  R.login=function(){var p=new firebase.auth.GoogleAuthProvider(),nat=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform();(nat?auth.signInWithRedirect(p):auth.signInWithPopup(p)).catch(function(){say('Não foi possível entrar.')})};
+  R.out=function(){auth.signOut()};
+  R.ui=function(){return '<h2>Conta</h2><div class="r"><div><b>'+(R.user?E(R.user.email||'Conectado'):'Sem login')+'</b><div class="mu">'+(R.msg||(R.user?'Seus dados ficam salvos na nuvem.':'Entre para guardar seus dados na nuvem.'))+'</div></div><button class="pri" data-a="'+(R.user?'gout':'gin')+'">'+(R.user?'Sair':'Entrar com Google')+'</button></div>'};
+})();
