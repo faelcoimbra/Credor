@@ -1,12 +1,10 @@
-# Real
+# Credor
 
-App para controlar empréstimos a prazo (site + Android).
+App para controlar empréstimos a prazo. Funciona como site (GitHub Pages) e como app Android (APK).
 
-Arquivos que ficam na raiz do repositório (sem pastas):
-index.html, manifest.webmanifest, sw.js, sync.js, firebase-config.js, firestore.rules,
-icon-192.png, icon-512.png, dmsans.woff, real-android.zip, README.md
-
-Mais um arquivo em `.github/workflows/apk.yml` (conteúdo no arquivo apk.yml deste pacote).
+- Site: https://faelcoimbra.github.io/Credor/
+- APK: https://github.com/faelcoimbra/Credor/releases/download/apk/credor.apk
 
 Atualizar o app: envie o novo index.html para o repositório. O app atualiza sozinho na próxima abertura.
-Não troque o real-android.zip (ele guarda a assinatura do APK, que mantém seus dados nas atualizações).
+Mudou nome, ícone ou configurações do Android: envie o credor-android.zip, e o GitHub gera o APK sozinho.
+Não troque o credor.keystore (dentro do credor-android.zip): ele mantém a assinatura do app e seus dados nas atualizações.

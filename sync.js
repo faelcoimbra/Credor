@@ -1,7 +1,7 @@
 (function(){
   var c=window.FIREBASE_CONFIG;
   if(!c||!c.apiKey)return;
-  var R=window.RealSync={user:null,msg:''},db,auth,timer,B='https://www.gstatic.com/firebasejs/10.12.2/';
+  var R=window.CredorSync={user:null,msg:''},db,auth,timer,B='https://www.gstatic.com/firebasejs/10.12.2/';
   function native(){return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}
   function plug(){return (window.Capacitor&&((Capacitor.Plugins&&Capacitor.Plugins.FirebaseAuthentication)||(Capacitor.registerPlugin&&Capacitor.registerPlugin('FirebaseAuthentication'))))||null}
   function load(u){return new Promise(function(ok,er){var s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=er;document.head.appendChild(s)})}
