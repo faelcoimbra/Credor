@@ -3,7 +3,8 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'real-android.zip'
+      - 'credor-android.zip'
+      - 'google-services.json'
       - '.github/workflows/apk.yml'
 permissions:
   contents: write
@@ -12,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -oq real-android.zip
+      - run: unzip -oq credor-android.zip
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -30,6 +31,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/release/app-release.apk real.apk
+          cp android/app/build/outputs/apk/release/app-release.apk credor.apk
           gh release delete apk --yes --cleanup-tag || true
-          gh release create apk real.apk --title "Real (Android)" --notes "Baixe o real.apk e instale." --latest=false
+          gh release create apk credor.apk --title "Credor (Android)" --notes "Baixe o credor.apk e instale no Android." --latest=false
