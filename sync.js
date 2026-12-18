@@ -24,7 +24,7 @@
     if(!auth){say('Aguarde o carregamento e tente de novo.');return}
     if(native()){
       var P=plug();
-      if(!P){say('Atualize o app (instale o APK novo) para entrar com Google.');return}
+      if(!P){say('O login com Google ainda não está disponível neste app Android. Use o site para entrar.');return}
       P.signInWithGoogle().then(function(r){
         var t=r&&r.credential&&r.credential.idToken;if(!t)throw new Error('sem token');
         return auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(t));
