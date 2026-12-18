@@ -8,12 +8,17 @@ on:
       - '.github/workflows/apk.yml'
 permissions:
   contents: write
+concurrency:
+  group: apk
+  cancel-in-progress: true
 jobs:
   apk:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: unzip -oq credor-android.zip
+      - name: Conferir arquivos do repositório
+        run: bash scripts/verificar.sh
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -34,3 +39,30 @@ jobs:
           cp android/app/build/outputs/apk/release/app-release.apk credor.apk
           gh release delete apk --yes --cleanup-tag || true
           gh release create apk credor.apk --title "Credor (Android)" --notes "Baixe o credor.apk e instale no Android." --latest=false
+      - name: Ativar KVM para o emulador
+        continue-on-error: true
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Testar o app no emulador
+        continue-on-error: true
+        timeout-minutes: 20
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash scripts/emulador.sh
+      - name: Guardar o diagnóstico
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: diagnostico-emulador
+          path: |
+            logcat.txt
+            tela.png
+          if-no-files-found: ignore
