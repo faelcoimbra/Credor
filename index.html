@@ -118,7 +118,7 @@ button:disabled{opacity:.3;cursor:default}
 <script src="firebase-config.js?v=1.9"></script>
 <script src="sync.js?v=1.9"></script>
 <script>
-const APP_VERSION='1.9';
+const APP_VERSION='1.10';
 let upd=null;
 const MN=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const DEF={theme:'escuro',juros:true,lucro:true,grafico:false,hide:false,nome:''};
@@ -208,7 +208,7 @@ function home(){
   let h='';
   if(form)h+=formHtml();
   if(rf)h+=recHtml();
-  h+=hero(t)+`<div class="nav"><button data-a="mv" data-v="-1" aria-label="Mês anterior">‹</button><button data-a="pk" aria-label="Escolher mês" style="font-weight:700;font-size:18px;text-transform:capitalize;background:none">${MN[cur.getMonth()]} ${cur.getFullYear()} ▾</button><button data-a="mv" data-v="1" aria-label="Próximo mês"${key(cur)>=key(new Date())?' disabled':''}>›</button></div>${pk?pickHtml():''}<div class="g">${card('Emprestado',s.e)}${card('Recebido',s.r)}${card('A receber no mês',s.a,!S.cfg.lucro)}${S.cfg.lucro?card('Lucro do mês',jmes(k)):''}</div>`;
+  h+=hero(t)+`<div class="nav"><button data-a="mv" data-v="-1" aria-label="Mês anterior">‹</button><button data-a="pk" aria-label="Escolher mês" style="font-weight:700;font-size:18px;text-transform:capitalize;background:none">${MN[cur.getMonth()]} ${cur.getFullYear()}</button><button data-a="mv" data-v="1" aria-label="Próximo mês"${key(cur)>=key(new Date())?' disabled':''}>›</button></div>${pk?pickHtml():''}<div class="g">${card('Emprestado',s.e)}${card('Recebido',s.r)}${card('A receber no mês',s.a,!S.cfg.lucro)}${S.cfg.lucro?card('Lucro do mês',jmes(k)):''}</div>`;
   if(S.cfg.grafico)h+=chartHtml();
   h+='<h2>Agenda de recebimentos</h2>';
   h+=due.length?due.map(x=>instRow(x.l,x.i,x.n,td)).join(''):'<div class="em">Nenhuma parcela vence neste mês.</div>';
