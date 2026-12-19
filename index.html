@@ -65,6 +65,30 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .fab{z-index:2;transition:transform .15s}
 .fab.x{transform:rotate(45deg)}
 .av{width:48px;height:48px;border-radius:50%;background:var(--ac);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;flex:none}
+html{background:var(--bg)}
+#splash{position:fixed;inset:0;z-index:50;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;transition:opacity .4s}
+#splash.out{opacity:0;pointer-events:none}
+.sp-c{opacity:0;transform-box:fill-box;transform-origin:center;animation:spc .6s .05s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes spc{from{opacity:0;transform:scale(.7) rotate(-40deg)}to{opacity:1;transform:none}}
+.sp-b{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0);animation:spb .4s cubic-bezier(.2,.8,.2,1) forwards}
+.sp-b:nth-child(1){animation-delay:.4s}.sp-b:nth-child(2){animation-delay:.5s}.sp-b:nth-child(3){animation-delay:.6s}
+@keyframes spb{to{transform:scaleY(1)}}
+.sp-arrow{stroke-dasharray:1;stroke-dashoffset:1;animation:spa .4s .85s ease-out forwards}
+@keyframes spa{to{stroke-dashoffset:0}}
+.sp-head{opacity:0;animation:sph .2s 1.2s forwards}
+@keyframes sph{to{opacity:1}}
+.sp-name{font:600 26px/1 "DM Sans","DM Sans Local",sans-serif;letter-spacing:-.02em;opacity:0;transform:translateY(8px);animation:spn .45s .8s forwards}
+@keyframes spn{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important}}
+.wl{min-height:calc(100dvh - 40px);display:flex;flex-direction:column;justify-content:space-between;animation:wlin .5s both}
+@keyframes wlin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.wl-top{display:flex;justify-content:center;padding:56px 0 8px;color:var(--fg)}
+.wl-t{font-size:28px;font-weight:700;letter-spacing:-.02em;margin:0 0 10px}
+.wl-s{color:var(--mu);margin:0 0 18px}
+.wl-l{list-style:none;padding:0;margin:0}
+.wl-l li{padding:13px 0;border-bottom:1px solid var(--ln)}
+.wl-act{display:flex;flex-direction:column;gap:10px;padding:18px 0 8px}
+.wl-act button{padding:16px;font-weight:600;border-radius:14px}
 .cb{fill:var(--hi)}
 .ct{fill:var(--mu);font-size:9px;text-anchor:middle}
 .ht{display:flex;justify-content:space-between;align-items:center}
@@ -89,15 +113,16 @@ button:disabled{opacity:.3;cursor:default}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><svg viewBox="17 17 68 66" width="132" height="128"><defs><linearGradient id="spg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0f9d58"/><stop offset="1" stop-color="#34e68f"/></linearGradient><linearGradient id="spw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#c3c9c6"/></linearGradient></defs><path class="sp-c" d="M73.25 68.16A29.5 29.5 0 1 1 73.25 31.84L65.37 37.99A19.5 19.5 0 1 0 65.37 62.01Z" fill="url(#spw)" stroke="url(#spw)" stroke-width="3" stroke-linejoin="round"/><g transform="translate(0 62) skewX(-18) translate(0 -62)"><rect class="sp-b" x="36" y="54.5" width="6.2" height="7.5" rx="1.4" fill="url(#spg)"/><rect class="sp-b" x="44.5" y="50.5" width="6.2" height="11.5" rx="1.4" fill="url(#spg)"/><rect class="sp-b" x="53" y="46.5" width="6.2" height="15.5" rx="1.4" fill="url(#spg)"/></g><path class="sp-arrow" pathLength="1" d="M33.5 55Q50 49 67 38" fill="none" stroke="url(#spg)" stroke-width="3.4" stroke-linecap="round"/><path class="sp-head" d="M74.6 33.1L69.2 42.3L64.0 34.2Z" fill="url(#spg)" stroke="url(#spg)" stroke-width="1.2" stroke-linejoin="round"/></svg><div class="sp-name">Credor</div></div>
 <div class="w" id="app"></div>
-<script src="firebase-config.js?v=1.8"></script>
-<script src="sync.js?v=1.8"></script>
+<script src="firebase-config.js?v=1.9"></script>
+<script src="sync.js?v=1.9"></script>
 <script>
-const APP_VERSION='1.8';
+const APP_VERSION='1.9';
 let upd=null;
 const MN=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const DEF={theme:'escuro',juros:true,lucro:true,grafico:false,hide:false,nome:''};
-let S={loans:[],notes:[],cfg:{...DEF}},cur=new Date(),view='home',menu=false,en=null,nd=null,pk=false,py=0,el=null,q='',open=null,del=null,form=false,pf=null,rf=false,rsel=null,rerr='',rvv='',rdd='',flt='all',bk='',bke='',wipe=false;
+let S={loans:[],notes:[],cfg:{...DEF}},cur=new Date(),view=(function(){try{return (localStorage.getItem('credor_ob')||localStorage.getItem('credor')||localStorage.getItem('real')||localStorage.getItem('dolar'))?'home':'welcome'}catch(e){return 'home'}})(),menu=false,en=null,nd=null,pk=false,py=0,el=null,q='',open=null,del=null,form=false,pf=null,rf=false,rsel=null,rerr='',rvv='',rdd='',flt='all',bk='',bke='',wipe=false;
 cur.setDate(1);
 try{const x=JSON.parse(localStorage.getItem('credor')||localStorage.getItem('real')||localStorage.getItem('dolar')||'null');if(x&&x.loans){S.loans=x.loans;S.updated=x.updated||0;S.notes=x.notes||[];S.cfg={...DEF,...(x.cfg||{})}}}catch(e){}
 const saveLocal=()=>{try{localStorage.setItem('credor',JSON.stringify(S))}catch(e){}};
@@ -229,20 +254,28 @@ function notasHtml(){
   });
   return h;
 }
+function welcomeHtml(){
+  const CS=window.CredorSync,can=!!(CS&&CS.can&&CS.can());
+  return `<div class="wl"><div class="wl-top">${LOGO_BIG}</div><div><div class="wl-t">Bem-vindo ao Credor</div><p class="wl-s">Controle seus empréstimos, parcelas e juros em um só lugar.</p><ul class="wl-l"><li>Veja o que falta receber, mês a mês</li><li>Juros, lucro e projeção de recebimentos</li><li>Cobre pelo WhatsApp com um toque</li></ul></div><div class="wl-act">${can?'<button class="pri" data-a="gin">Entrar com Google</button>':''}<button data-a="wc">${can?'Continuar sem entrar':'Começar'}</button><div class="mu" style="text-align:center;margin-top:8px">${CS&&CS.msg?E(CS.msg):(can?'Entre para guardar seus dados na nuvem. Você também pode fazer isso depois, no Perfil.':'Seus dados ficam salvos neste aparelho.')}</div></div></div>`;
+}
 function sw(k,t,d){return `<div class="r"><div><b>${t}</b><div class="mu">${d}</div></div><button class="sw ${S.cfg[k]?'on':''}" role="switch" aria-checked="${!!S.cfg[k]}" aria-label="${t}" data-a="sw" data-v="${k}"><i></i></button></div>`}
 function perfil(){
   return `<h2>Perfil</h2><div class="f" style="margin-top:0"><div style="display:flex;align-items:center;gap:12px"><div class="av">${E((S.cfg.nome||'').trim().charAt(0).toUpperCase())||ICON}</div><div style="flex:1"><label style="margin:0 0 4px">Seu nome</label><input id="nm" value="${E(S.cfg.nome)}" placeholder="Como quer ser chamado"></div></div></div><h2>Aparência</h2><div class="seg">${[['claro','Claro'],['escuro','Escuro']].map(x=>`<button class="${S.cfg.theme==x[0]?'on':''}" data-a="th" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
   <h2>Preferências</h2>${sw('grafico','Gráfico de projeção','Mostra quanto você deve receber nos próximos 6 meses')}${sw('juros','Juros do empréstimo','Total de juros que rendeu (previsto até chegar a 100%)')}${sw('lucro','Lucro por mês','Lucro mensal de cada empréstimo e lucro do mês')}
   ${window.CredorSync?CredorSync.ui():''}<h2>Dados</h2><div class="mu" style="margin-bottom:10px">${window.CredorSync&&CredorSync.user?'Os dados ficam salvos neste aparelho e na nuvem.':'Os dados ficam salvos neste aparelho. Faça backup de vez em quando.'}</div><div class="g"><button data-a="bk">Gerar backup</button><button data-a="wipe">${wipe?'Apagar mesmo?':'Apagar tudo'}</button></div>${bk?`<div class="f"><label>Backup (copie o texto, ou cole um backup aqui)</label><textarea id="bkt" rows="5">${E(bk)}</textarea>${bke?`<div class="late" style="margin-top:8px">${bke}</div>`:''}<div class="row"><button class="pri" data-a="rst">Restaurar deste texto</button></div></div>`:''}
-  <h2>Sobre</h2><div class="r"><div><b>Credor v${APP_VERSION}</b><div class="mu">${umsg||'Toque em Verificar para procurar uma versão nova.'}</div></div><button data-a="uc">Verificar</button></div>`;
+  <h2>Sobre</h2><div class="r"><div><b>Tela de boas-vindas</b><div class="mu">Rever a apresentação do app.</div></div><button data-a="wv">Abrir</button></div><div class="r"><div><b>Credor v${APP_VERSION}</b><div class="mu">${umsg||'Toque em Verificar para procurar uma versão nova.'}</div></div><button data-a="uc">Verificar</button></div>`;
 }
 const ICON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>';
 const GEAR='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
 const LOGO='<svg xmlns="http://www.w3.org/2000/svg" viewBox="17 17 68 66" width="14.4" height="14" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0f9d58"/><stop offset="1" stop-color="#34e68f"/></linearGradient><linearGradient id="hw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c3c9c6"/></linearGradient></defs><g style="color:inherit"><path d="M73.25 68.16A29.5 29.5 0 1 1 73.25 31.84L65.37 37.99A19.5 19.5 0 1 0 65.37 62.01Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><g transform="translate(0 62) skewX(-18) translate(0 -62)"><rect x="36" y="54.5" width="6.2" height="7.5" rx="1.4" fill="url(#hg)"/><rect x="44.5" y="50.5" width="6.2" height="11.5" rx="1.4" fill="url(#hg)"/><rect x="53" y="46.5" width="6.2" height="15.5" rx="1.4" fill="url(#hg)"/></g><path d="M33.5 55Q50 49 67 38" fill="none" stroke="url(#hg)" stroke-width="3.4" stroke-linecap="round"/><path d="M74.6 33.1L69.2 42.3L64.0 34.2Z" fill="url(#hg)" stroke="url(#hg)" stroke-width="1.2" stroke-linejoin="round"/></g></svg><span>redor</span>';
+const LOGO_BIG=LOGO.split('<span>')[0].replace(/width="[^"]*" height="[^"]*"/,'width="84" height="81"');
 const MENU='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h10"/></svg>';
 const NOTE='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
 function render(){
   const nw=new Date();nw.setDate(1);nw.setHours(0,0,0,0);if(cur>nw)cur=nw;
+  const CS=window.CredorSync;
+  if(view=='welcome'&&CS&&CS.user){view='home';try{localStorage.setItem('credor_ob','1')}catch(e){}}
+  if(view=='welcome'){document.getElementById('app').innerHTML=welcomeHtml()+updHtml();sync();return}
   const p=view!='home';
   document.getElementById('app').innerHTML=`<header>${p?'<button class="ib" data-a="back" aria-label="Voltar">‹</button>':`<button class="ib" data-a="perfil" aria-label="Menu e perfil">${MENU}</button>`}<h1 data-a="home" role="button" tabindex="0" aria-label="Início" style="cursor:pointer;display:flex;align-items:baseline;justify-content:center;gap:0">${LOGO}</h1>${p?'<span></span>':`<button class="ib" data-a="notas" aria-label="Anotações">${NOTE}</button>`}</header>`+(view=='perfil'?perfil():view=='notas'?notasHtml():home())+updHtml();sync();
 }
@@ -276,6 +309,8 @@ document.addEventListener('click',e=>{
   else if(a=='ua'){doUpdate();return}
   else if(a=='ul'){skipV=upd;upd=null}
   else if(a=='uc'){umsg='Verificando...';render();chkUpd(true).then(()=>{if(!upd){umsg=umsg=='Verificando...'?'Você já está na versão mais recente.':umsg;render()}});return}
+  else if(a=='wc'){view='home';try{localStorage.setItem('credor_ob','1')}catch(e){}}
+  else if(a=='wv'){view='welcome';menu=false;scrollTo(0,0)}
   else if(a=='pc'){pk=false}
   else if(a=='ph'){cur=new Date();cur.setDate(1);pk=false}
   else if(a=='eye'){S.cfg.hide=!S.cfg.hide;save()}
@@ -332,7 +367,7 @@ async function chkUpd(manual){
   }catch(e){if(manual)umsg='Não foi possível verificar agora.'}
 }
 let ds=0,skip=0;
-function layers(){return [menu,pk,form,rf,en!==null,view!='home'].filter(Boolean).length}
+function layers(){return [menu,pk,form,rf,en!==null,view!='home'&&view!='welcome'].filter(Boolean).length}
 function closeTop(){if(menu)menu=false;else if(pk)pk=false;else if(rf){rf=false;rsel=null;rerr=''}else if(form)form=false;else if(en!==null)en=null;else if(view!='home'){view='home';wipe=false;nd=null}}
 function sync(){
   const L=layers();
@@ -350,6 +385,7 @@ addEventListener('keydown',e=>{
   else if((e.key=='Enter'||e.key==' ')&&e.target.matches&&e.target.matches('[role=button]')){e.preventDefault();e.target.click()}
 });
 ap();render();
+setTimeout(()=>{const s=document.getElementById('splash');if(s){s.classList.add('out');setTimeout(()=>s.remove(),450)}},1700);
 setTimeout(chkUpd,3000);setInterval(chkUpd,300000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkUpd()});
 </script>

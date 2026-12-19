@@ -24,7 +24,7 @@
     if(!auth){say('Aguarde o carregamento e tente de novo.');return}
     if(native()){
       var P=plug();
-      if(!P){say('O login com Google ainda não está disponível neste app Android. Use o site para entrar.');return}
+      if(!P){say('O login com Google ainda não está disponível neste app Android.');return}
       P.signInWithGoogle().then(function(r){
         var t=r&&r.credential&&r.credential.idToken;if(!t)throw new Error('sem token');
         return auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(t));
@@ -33,6 +33,7 @@
       auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(){say('Não foi possível entrar.')});
     }
   };
+  R.can=function(){return !native()||!!plug()};
   R.out=function(){var P=native()?plug():null;if(P&&P.signOut)P.signOut().catch(function(){});auth.signOut()};
-  R.ui=function(){return '<h2>Conta</h2><div class="r"><div><b>'+(R.user?E(R.user.email||'Conectado'):'Sem login')+'</b><div class="mu">'+(R.msg||(R.user?'Seus dados ficam salvos na nuvem.':'Entre para guardar seus dados na nuvem.'))+'</div></div><button class="pri" data-a="'+(R.user?'gout':'gin')+'">'+(R.user?'Sair':'Entrar com Google')+'</button></div>'};
+  R.ui=function(){return '<h2>Conta</h2><div class="r"><div><b>'+(R.user?E(R.user.email||'Conectado'):'Sem login')+'</b><div class="mu">'+(R.msg||(R.user?'Seus dados ficam salvos na nuvem.':'Entre para guardar seus dados na nuvem.'))+'</div></div>'+((R.user||R.can())?'<button class="pri" data-a="'+(R.user?'gout':'gin')+'">'+(R.user?'Sair':'Entrar com Google')+'</button>':'')+'</div>'};
 })();
