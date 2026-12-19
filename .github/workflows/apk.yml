@@ -1,6 +1,10 @@
 name: Gerar APK
 on:
   workflow_dispatch:
+    inputs:
+      com_login:
+        description: 'Incluir o login nativo do Google (true ou false)'
+        default: 'true'
   push:
     paths:
       - 'credor-android.zip'
@@ -29,23 +33,30 @@ jobs:
       - run: npm install
       - run: node scripts/prepare.js config
       - run: npx cap add android
-      - run: node scripts/prepare.js android
-      - run: npx cap sync android
-      - run: cd android && chmod +x gradlew && ./gradlew assembleRelease --no-daemon
-      - name: Publicar APK
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Montar o APK simples
         run: |
-          cp android/app/build/outputs/apk/release/app-release.apk credor.apk
-          gh release delete apk --yes --cleanup-tag || true
-          gh release create apk credor.apk --title "Credor (Android)" --notes "Baixe o credor.apk e instale no Android." --latest=false
+          node scripts/prepare.js android
+          npx cap sync android
+          cd android && chmod +x gradlew && ./gradlew assembleRelease --no-daemon
+          cd .. && cp android/app/build/outputs/apk/release/app-release.apk credor-simples.apk
+      - name: Montar o APK com login do Google
+        if: github.event.inputs.com_login != 'false' && hashFiles('google-services.json') != ''
+        continue-on-error: true
+        run: |
+          npm install "@capacitor-firebase/authentication@^6.0.0" "firebase@^10.12.0"
+          LOGIN=1 node scripts/prepare.js android
+          npx cap sync android
+          cd android && ./gradlew assembleRelease --no-daemon
+          cd .. && cp android/app/build/outputs/apk/release/app-release.apk credor-login.apk
       - name: Ativar KVM para o emulador
+        if: hashFiles('credor-login.apk') != ''
         continue-on-error: true
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Testar o app no emulador
+      - name: Testar o APK com login no emulador
+        if: hashFiles('credor-login.apk') != ''
         continue-on-error: true
         timeout-minutes: 20
         uses: reactivecircus/android-emulator-runner@v2
@@ -55,7 +66,24 @@ jobs:
           arch: x86_64
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash scripts/emulador.sh
+          script: bash scripts/emulador.sh credor-login.apk
+      - name: Publicar APK
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -f credor-simples.apk ] || { echo "O APK simples não foi gerado."; exit 1; }
+          RES=$(cat emulador_resultado.txt 2>/dev/null || echo NAO_TESTADO)
+          if [ -f credor-login.apk ] && [ "$RES" = "OK" ]; then
+            cp credor-login.apk credor.apk
+            NOTA="Versão COM login nativo do Google (testada no emulador)."
+          else
+            cp credor-simples.apk credor.apk
+            NOTA="Versão SIMPLES, sem login nativo do Google (teste do login: $RES)."
+          fi
+          echo "$NOTA"
+          gh release delete apk --yes --cleanup-tag || true
+          gh release create apk credor.apk credor-simples.apk --title "Credor (Android)" --notes "$NOTA" --latest=false
       - name: Guardar o diagnóstico
         if: always()
         continue-on-error: true
@@ -65,4 +93,5 @@ jobs:
           path: |
             logcat.txt
             tela.png
+            emulador_resultado.txt
           if-no-files-found: ignore
